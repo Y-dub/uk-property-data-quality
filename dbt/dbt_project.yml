@@ -1,0 +1,35 @@
+name: land_registry_dq
+version: "1.0.0"
+config-version: 2
+profile: land_registry_dq
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+target-path: "target"
+clean-targets: ["target", "dbt_packages"]
+
+flags:
+  send_anonymous_usage_stats: false
+
+vars:
+  # Yearly Price Paid files (no header row), relative to the repo root: dbt runs from there.
+  raw_glob: "data/pp-*.csv"
+  # Area: county name substrings, as in prepare_data.py DEFAULT_COUNTIES.
+  counties: ["NOTTINGHAM", "DERBY", "LEICEST"]
+  # Same constants as prepare_data.py
+  postcode_pattern: "^[A-Z]{1,2}[0-9][A-Z0-9]? [0-9][A-Z]{2}$"
+  price_min: 10000
+  price_max: 5000000
+  # Land Registry: the two most recent months are incomplete because registration lags the sale.
+  provisional_months: 2
+
+models:
+  land_registry_dq:
+    staging:
+      +materialized: view
+    intermediate:
+      +materialized: table
+    marts:
+      +materialized: table

@@ -1,7 +1,14 @@
 # Raw Land Registry files and generated tables (re-creatable)
 pp-*.csv
+data/
 powerbi_data/
 tableau_data/
+dq_report.md
+# dbt build products
+dbt/target/
+dbt/logs/
+logs/
 __pycache__/
 .pytest_cache/
 .venv/
+.DS_Store

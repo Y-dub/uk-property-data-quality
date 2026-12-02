@@ -1,0 +1,8 @@
+rule_id,rule_name,dimension,field,description,tolerance_pct
+R1,Postcode missing,Completeness,postcode,Postcode is blank,0.5
+R2,Postcode invalid format,Validity,postcode,Postcode present but does not match the UK postcode pattern,0.1
+R3,House number/name missing,Completeness,paon,Primary addressable object name (PAON) is blank,0.1
+R4,Street missing,Completeness,street,Street is blank,1.0
+R5,Price outside expected range,Validity,price,"Price below £10,000 or above £5,000,000 (flag for review, not necessarily wrong)",1.0
+R6,Suspected duplicate,Uniqueness,transaction_id,"Same address, date and price as another sale with a different transaction ID",0.1
+R7,Property type inconsistent with category,Consistency,property_type,Property type 'Other' recorded as a standard (Category A) sale; 'Other' belongs to Category B,0.1

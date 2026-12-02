@@ -1,0 +1,77 @@
+version: 2
+models:
+  - name: dim_transactions
+    description: One row per sale with labels and its number of data-quality issues.
+    columns:
+      - name: transaction_id
+        data_tests: [unique, not_null]
+  - name: fct_dq_failures
+    description: The correction work list, one row per failed check.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [transaction_id, rule_id]
+    columns:
+      - name: rule_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dq_rules')
+                field: rule_id
+  - name: fct_dq_monthly
+    description: Month x county x property type x rule, with records checked and failures.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [month, county, property_type, rule_id]
+  - name: fct_dq_scorecard
+    description: >
+      Failure rate, tolerance and status by rule, for each month and for all months together.
+      The within_tolerance tests below are the seven data-quality rules as dbt tests: each warns when
+      its rule breaches tolerance in the latest complete month.
+    data_tests:
+      - within_tolerance:
+          name: dq_R1_within_tolerance
+          arguments:
+            rule_id: R1
+          config:
+            severity: warn
+      - within_tolerance:
+          name: dq_R2_within_tolerance
+          arguments:
+            rule_id: R2
+          config:
+            severity: warn
+      - within_tolerance:
+          name: dq_R3_within_tolerance
+          arguments:
+            rule_id: R3
+          config:
+            severity: warn
+      - within_tolerance:
+          name: dq_R4_within_tolerance
+          arguments:
+            rule_id: R4
+          config:
+            severity: warn
+      - within_tolerance:
+          name: dq_R5_within_tolerance
+          arguments:
+            rule_id: R5
+          config:
+            severity: warn
+      - within_tolerance:
+          name: dq_R6_within_tolerance
+          arguments:
+            rule_id: R6
+          config:
+            severity: warn
+      - within_tolerance:
+          name: dq_R7_within_tolerance
+          arguments:
+            rule_id: R7
+          config:
+            severity: warn
+      - unique_combination:
+          arguments:
+            columns: [period, rule_id]

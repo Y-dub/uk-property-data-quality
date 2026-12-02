@@ -1,0 +1,43 @@
+version: 2
+models:
+  - name: stg_price_paid
+    description: >
+      Sales in the selected counties, one row per transaction. The tests on this model check the feed
+      itself, so they fail the build: if one breaks, the file format or the download has changed and the
+      data-quality results below cannot be trusted.
+    data_tests:
+      - min_row_count:
+          arguments:
+            min_rows: 1
+    columns:
+      - name: transaction_id
+        data_tests: [unique, not_null]
+      - name: transfer_date
+        description: Parsed from "yyyy-mm-dd hh:mm". Null means the date format changed.
+        data_tests: [not_null]
+      - name: property_type_code
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [D, S, T, F, O]
+      - name: ppd_category_code
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [A, B]
+      - name: duration_code
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [F, L, U]
+      - name: old_new_code
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["Y", "N"]
+      - name: record_status
+        description: A (addition) in the yearly files; C and D appear in monthly change files.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [A, C, D]

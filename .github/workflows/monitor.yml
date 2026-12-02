@@ -1,0 +1,63 @@
+# Monthly data-quality run on the latest Land Registry release.
+# Land Registry publishes on the 20th working day of each month (usually the last few days), so this
+# runs early the following month. A rule breach opens (or comments on) an issue; a broken feed fails the job.
+name: Monthly data-quality monitor
+
+on:
+  schedule:
+    - cron: "17 6 3 * *"
+  workflow_dispatch:
+    inputs:
+      years:
+        description: "Years to check, space-separated (default: previous and current year)"
+        required: false
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+
+      - name: Download Price Paid files
+        run: |
+          if [ -n "${{ inputs.years }}" ]; then python download_data.py --years ${{ inputs.years }};
+          else python download_data.py; fi
+
+      - name: dbt build (integrity tests fail the job; tolerance tests warn)
+        run: dbt build --project-dir dbt --profiles-dir dbt
+
+      - name: Report
+        id: report
+        run: python dq_report.py --github
+
+      - name: Export dashboard tables
+        run: python export_tables.py
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dq-results
+          path: |
+            tableau_data/
+            powerbi_data/
+            dq_report.md
+
+      - name: Open or update an issue for breaches
+        if: steps.report.outputs.breach == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TITLE: ${{ steps.report.outputs.title }}
+        run: |
+          existing=$(gh issue list --state open --search "in:title \"$TITLE\"" --json number --jq '.[0].number')
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --body-file dq_report.md
+          else
+            gh issue create --title "$TITLE" --body-file dq_report.md
+          fi

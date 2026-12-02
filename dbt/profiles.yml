@@ -1,0 +1,7 @@
+land_registry_dq:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: "{{ env_var('DQ_DUCKDB_PATH', 'data/dq.duckdb') }}"
+      threads: 4
